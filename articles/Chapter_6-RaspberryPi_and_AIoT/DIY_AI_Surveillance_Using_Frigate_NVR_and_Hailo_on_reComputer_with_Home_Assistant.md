@@ -94,8 +94,10 @@ sudo apt update
 
 ### Install Docker
 
+If your distribution packages Docker, you can install it with `sudo apt install docker.io` instead of the script below. Otherwise, download the official installer over HTTPS only:
+
 ```bash
-curl -fsSL get.docker.com | bash
+curl --proto '=https' --tlsv1.2 -fsSL https://get.docker.com | sh
 sudo usermod -aG docker $USER
 sudo reboot
 ```
