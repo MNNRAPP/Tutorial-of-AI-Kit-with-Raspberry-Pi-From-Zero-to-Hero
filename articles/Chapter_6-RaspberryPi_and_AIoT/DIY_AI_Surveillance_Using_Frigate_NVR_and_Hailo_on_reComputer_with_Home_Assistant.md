@@ -142,8 +142,10 @@ services:
         tmpfs:
           size: 1g
     ports:
-      - 5000:5000
+      - 8971:8971
 ```
+
+> **Security note:** Only publish port `8971`, Frigate's authenticated UI and API. Do **not** publish port `5000`: Frigate serves it as an internal admin interface **without any login**, so anyone who can reach the device on that port can watch your cameras, view recordings, and change the configuration. If another container must use port `5000`, put it on the same Docker network instead of mapping the port to the host. Also keep Frigate authentication enabled (do not add `auth: enabled: False` to the config).
 ### Create Frigate Config File (config/config.yml)
 
 ```bash
@@ -198,7 +200,13 @@ docker compose -f frigate.yml up -d
 
 ### Access Web UI
 
-Visit: `http://<your-device-ip>:5000`
+On first start, Frigate creates an `admin` user and prints its password in the container logs:
+
+```bash
+docker logs frigate-hailo 2>&1 | grep -i password
+```
+
+Visit: `https://<your-device-ip>:8971` and log in as `admin` with that password. Frigate uses a self-signed TLS certificate by default, so your browser will show a certificate warning the first time. After logging in, set a new password under **Settings > Users**.
 
 ---
 
@@ -218,8 +226,10 @@ Assuming you're running Home Assistant (HA Green, HA Yellow, or similar standalo
 * Configure it using the IP and port of your Frigate AI box, e.g.:
 
 ```
-http://<ai_box_ip>:5000
+https://<ai_box_ip>:8971
 ```
+
+* Enter your Frigate username and password. If Frigate still uses its default self-signed certificate, turn off SSL certificate validation in the integration setup.
 
 ![config_fri](../../pictures/Chapter6/config_frigate.PNG)
 
